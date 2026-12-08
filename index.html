@@ -171,6 +171,12 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
       <div class="it"><span>Space used by videos</span><span class="small" id="setUsed">–</span></div>
       <div class="it"><span>Space available</span><span class="small" id="setFree">–</span></div>
     </div>
+    <div class="grp">
+      <div class="it"><span>Recording supported</span><span class="small" id="dSup">–</span></div>
+      <div class="it"><span>Video format</span><span class="small" id="dFmt">–</span></div>
+      <div class="it"><span>Last clip</span><span class="small" id="dLast">–</span></div>
+    </div>
+    <p class="hint">Diagnostics — if a recording doesn't work, read the three lines above back to whoever is helping you. “Last clip” should show a size and a picture size like 1920×1080; if it shows 0×0, the camera didn't capture video on this device.</p>
     <p class="hint">Videos are stored only on this iPhone, inside Pocket Recorder. Nothing is uploaded. To keep a copy in Photos (and iCloud Photos), open a video and tap “Save to Photos / Files”. If you ever delete the Home Screen icon, videos inside the app are deleted too, so save the important ones to Photos.</p>
     <p class="hint">While recording, iOS shows its green camera dot (and orange microphone dot). Recording only happens while this app is open on screen.</p>
   </div>
@@ -184,7 +190,8 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
 const $ = s => document.querySelector(s);
 const RES = {'720':[1280,720],'1080':[1920,1080],'4K':[3840,2160]};
 const BITS = {'720':5e6,'1080':12e6,'4K':35e6};
-const MIMES = ['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+// Plain video/mp4 first: it's what iPhone Safari supports and what the Photos app accepts.
+const MIMES = ['video/mp4','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm'];
 const ICON_REAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2l1.2-1.6a1 1 0 0 1 .8-.4h6a1 1 0 0 1 .8.4L17 6.5h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
 const ICON_FRONT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9.5" r="2.6"/><path d="M7.5 17.5a4.5 4.5 0 0 1 9 0"/></svg>';
 const CAMS = [['environment', ICON_REAR, 'Rear camera'], ['user', ICON_FRONT, 'Front camera']];
@@ -313,7 +320,8 @@ async function start() {
 
   const mime = pickMime();
   let rec;
-  try { rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:BITS[prefs.q], audioBitsPerSecond:128000} : {}); }
+  // No forced bitrate: over-specifying makes iPhone Safari record empty clips.
+  try { rec = new MediaRecorder(stream, mime ? {mimeType:mime} : {}); }
   catch (e) {
     try { rec = new MediaRecorder(stream); }
     catch (e2) { stream.getTracks().forEach(t => t.stop()); setState('idle'); return notify('Video recording is not supported in this browser.'); }
@@ -375,15 +383,23 @@ async function finalize() {
     await S.flush();
     const meta = {...S.meta, duration:S.acc};
     const blob = await videoBlob(meta);
+    const dims = await probe(blob);
+    saveDiag({mime: meta.mime || '(default)', size: blob.size, w: dims.w, h: dims.h, dur: dims.dur});
     if (!blob.size) {
-      S.notice = S.notice || 'Nothing was recorded.';
+      S.notice = S.notice || 'Nothing was recorded. Open Settings to see the diagnostics, and tell whoever is helping you.';
     } else {
       meta.size = blob.size;
+      meta.width = dims.w || meta.width;
+      meta.height = dims.h || meta.height;
       meta.thumb = await thumbnail(blob);
       await put('videos', meta);
       askPersist();
       saved = meta;
       S.lastFile = new File([blob], safeName(meta.name) + '.' + extOf(meta.mime), {type:meta.mime});
+      if (!dims.w) {
+        // File exists but carries no decodable video — the no-preview capture failed on this device.
+        S.notice = 'This iPhone saved the clip but captured no video (0×0). Open Settings → Diagnostics and share what it shows.';
+      }
     }
     try { localStorage.removeItem('pr-active'); } catch (e) {}
   } catch (e) {
@@ -444,6 +460,25 @@ function thumbnail(blob) {
     setTimeout(() => fin(null), 6000);
     v.src = url; v.load();
   });
+}
+
+// Reads a finished clip's real dimensions and duration — used to tell a working
+// recording from an empty one, and to fill the Settings diagnostics.
+function probe(blob) {
+  return new Promise(res => {
+    const v = document.createElement('video'), u = URL.createObjectURL(blob);
+    let done = false;
+    const fin = o => { if (done) return; done = true; URL.revokeObjectURL(u); res(o); };
+    v.muted = true; v.preload = 'metadata';
+    v.onloadedmetadata = () => fin({w: v.videoWidth || 0, h: v.videoHeight || 0, dur: isFinite(v.duration) ? v.duration : 0});
+    v.onerror = () => fin({w: 0, h: 0, dur: 0});
+    setTimeout(() => fin({w: 0, h: 0, dur: 0}), 5000);
+    v.src = u;
+  });
+}
+function saveDiag(d) {
+  S.diag = d;
+  try { localStorage.setItem('pr-diag', JSON.stringify(d)); } catch (e) {}
 }
 
 // Clips left over from a crash or a closed app are turned into a video.
@@ -673,7 +708,18 @@ function sw(el, key) {
   paint();
 }
 sw($('#swSound'), 'sound'); sw($('#swHold'), 'hold'); sw($('#swPhotos'), 'photos');
-$('#openSet').onclick = () => { refreshStorage(); openSheet('settings'); };
+function renderDiag() {
+  const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  $('#dSup').textContent = supported ? 'Yes' : 'No';
+  const fmt = pickMime();
+  $('#dFmt').textContent = supported ? (fmt || 'browser default') : '–';
+  let d = S.diag;
+  if (!d) { try { d = JSON.parse(localStorage.getItem('pr-diag') || 'null'); } catch (e) { d = null; } }
+  $('#dLast').textContent = d
+    ? `${bytes(d.size || 0)} · ${d.w || 0}×${d.h || 0} · ${Math.round((d.dur || 0) * 10) / 10}s`
+    : 'none yet';
+}
+$('#openSet').onclick = () => { refreshStorage(); renderDiag(); openSheet('settings'); };
 $('#openLib').onclick = openLibrary;
 
 // Leaving the app ends camera access on iPhone, so the recording is saved at once.

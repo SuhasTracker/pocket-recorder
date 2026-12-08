@@ -1,0 +1,40 @@
+POCKET RECORDER - ONE-TIME SETUP (about 10 minutes, free, no computer needed)
+
+You put the app on a free website that belongs to you (GitHub Pages), then add it
+to your iPhone Home Screen. After that it never expires.
+
+A. UNZIP
+ 1. Save the zip to the Files app, then tap it once. A folder "PocketRecorderWeb" appears.
+
+B. MAKE A FREE GITHUB ACCOUNT (in Safari on your iPhone)
+ 2. Go to github.com and tap "Sign up". Make an account with your email.
+    Remember your username - for example "priya123".
+
+C. PUT THE APP ONLINE
+ 3. Tap the "+" (top right) and choose "New repository".
+ 4. Repository name: pocket-recorder.  Choose "Public".  Tap "Create repository".
+ 5. On the next page, tap the link "uploading an existing file".
+ 6. Tap "choose your files", open the PocketRecorderWeb folder, and select ALL 6 files:
+    index.html, sw.js, manifest.webmanifest, apple-touch-icon.png, icon-192.png, icon-512.png
+ 7. Scroll down and tap "Commit changes".
+ 8. Tap "Settings" (in the repository's menu), then "Pages".
+    Under "Branch", choose "main" and "/ (root)", then tap "Save".
+ 9. Wait 2 minutes. Your app's address is:
+       https://YOUR-USERNAME.github.io/pocket-recorder/
+    (for example https://priya123.github.io/pocket-recorder/)
+
+D. INSTALL ON YOUR IPHONE
+10. Open that address in Safari.
+11. Tap the Share button (square with an arrow), then "Add to Home Screen", then "Add".
+12. Open Pocket Recorder from the new Home Screen icon. Tap START and allow Camera and Microphone.
+
+Done. It keeps working for ever. Use the Home Screen icon every time.
+
+GOOD TO KNOW
+- Your videos stay only on your iPhone. GitHub stores only the app, never your videos.
+- To keep a video in Photos: open it in Recordings and tap "Save to Photos / Files",
+  then "Save Video".
+- If you delete the Home Screen icon, videos inside the app are deleted too.
+  Save the important ones to Photos first.
+- Leaving the app (Home button, call, lock button) stops and saves the recording.
+- If Camera access was refused: Settings app > Apps > Safari > Camera > Allow.

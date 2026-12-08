@@ -7,17 +7,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pocket Rec">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#9a4bd6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Pocket Recorder</title>
 <style>
 /* Pocket Recorder (web). Dark, minimal, no live preview. Large 48pt+ targets. */
-:root{color-scheme:dark;--bg:#000;--card:#141416;--chip:#232326;--ink:#fff;--dim:#9a9aa1;--red:#ff3b30;--amber:#ff9f0a;--green:#30d158}
+:root{color-scheme:dark;--bg:#0d0d0f;--grad:linear-gradient(170deg,#ff7a4d 0%,#e8468f 34%,#9a4bd6 62%,#2aa0e0 100%);--card:#141416;--chip:rgba(255,255,255,.16);--ink:#fff;--dim:rgba(255,255,255,.72);--amber:#ffd27a;--green:#30d158;--red:#ff3b30}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+body{background:var(--grad);background-attachment:fixed}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
 .app{height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto;gap:14px}
@@ -28,33 +29,35 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
 .off{opacity:.35;pointer-events:none}
 .tip{background:#1c2a3a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4}
 .tip b{color:#8cc8ff}
-.panel{flex:1;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 14px;text-align:center;min-height:250px}
-.badge{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:99px;background:rgba(142,142,147,.16);font-weight:700;font-size:20px;letter-spacing:.12em}
-.badge i{width:14px;height:14px;border-radius:50%;background:#8e8e93}
-.badge.rec{background:rgba(255,59,48,.16);color:var(--red)}.badge.rec i{background:var(--red)}
-.badge.pau{background:rgba(255,159,10,.16);color:var(--amber)}.badge.pau i{background:var(--amber)}
-.time{font-size:clamp(52px,17vw,68px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1}
-.time.pau{color:var(--amber)}
-.sub{color:var(--dim);font-size:15px}
+.panel{flex:1;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px 14px;text-align:center;min-height:250px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);font-weight:500;font-size:11px;letter-spacing:.14em}
+.badge i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.75)}
+.badge.rec{color:rgba(255,255,255,.82)}.badge.rec i{background:rgba(255,255,255,.82)}
+.badge.pau{color:var(--amber)}.badge.pau i{background:var(--amber)}
+.time{display:none}
+.sub{display:none}
+#storage{display:none}
 .small{color:var(--dim);font-size:13px}
 .pick{display:flex;flex-direction:column;gap:7px}
 .pick label{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--dim)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-height:48px;border-radius:12px;background:var(--chip);font-weight:600;font-size:16px}
 .seg button[aria-pressed=true]{background:#fff;color:#000}
-.ctl{height:160px;display:flex;align-items:center;justify-content:center;gap:44px}
-.cb{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:14px;font-weight:700;letter-spacing:.1em}
-.cb .c{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
+.ctl{height:120px;display:flex;align-items:center;justify-content:center;gap:34px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:9px;font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.cb .c{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
 .cb:active .c{transform:scale(.94)}
-.cb svg{width:36px;height:36px}
-.start .c{width:112px;height:112px;border:5px solid #fff;padding:9px}
-.start .c span{display:block;width:100%;height:100%;border-radius:50%;background:var(--red)}
-.stopc{position:relative;background:#2c2c2e}
-.stopc em{width:32px;height:32px;border-radius:7px;background:#fff}
-.stopc svg.ring{position:absolute;inset:0;width:96px;height:96px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283}
+.cb svg{width:22px;height:22px}
+.start .c{width:58px;height:58px;border:3px solid rgba(255,255,255,.55);padding:5px}
+.start .c span{display:block;width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.4)}
+.pausec{background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.45)}
+.pausec svg{color:rgba(255,255,255,.85)}
+.stopc{position:relative;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45)}
+.stopc em{width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.8)}
+.stopc svg.ring{position:absolute;inset:-2px;width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283}
 .holding .ring circle{stroke-dashoffset:0;transition:stroke-dashoffset .7s linear}
-.frame{position:fixed;inset:0;border:5px solid var(--red);border-radius:46px;pointer-events:none;display:none}
+.frame{position:fixed;inset:0;border:4px solid rgba(255,255,255,.9);border-radius:46px;pointer-events:none;display:none}
 .frame.on{display:block}.frame.pau{border-color:var(--amber)}
 .spin{width:36px;height:36px;border:4px solid #444;border-top-color:#fff;border-radius:50%;animation:sp 0.9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -70,11 +73,10 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
 <main class="app">
   <div class="hd" id="hd">
     <button class="ib" id="openLib" aria-label="Recordings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11M8.5 10v5l4-2.5z"/></svg></button>
-    <h1>Pocket Recorder</h1>
     <button class="ib" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 
-  <div class="tip" id="installTip" hidden><b>One-time step:</b> tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>. Always open Pocket Recorder from that icon. Your videos are kept safely there.</div>
+  <div class="tip" id="installTip" hidden><b>One-time step:</b> tap the Share button <b>⬆︎</b> at the bottom of Safari, then <b>Add to Home Screen</b>. Always open the app from that icon. Your videos are kept safely there.</div>
 
   <section class="panel" aria-live="polite">
     <div class="badge" id="badge"><i></i><span id="badgeText">READY</span></div>
@@ -152,7 +154,9 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
     <div class="grp">
       <div class="it"><span>Record sound</span><button class="sw" role="switch" id="swSound" aria-label="Record sound"></button></div>
       <div class="it"><span>Hold to stop</span><button class="sw" role="switch" id="swHold" aria-label="Hold to stop"></button></div>
+      <div class="it"><span>Offer “Save to Photos” after recording</span><button class="sw" role="switch" id="swPhotos" aria-label="Offer Save to Photos after recording"></button></div>
     </div>
+    <p class="hint">After each recording, a “Save to Photos” button appears so you can add the video to your Photos app with one tap. iPhone requires that one tap — a web app can't save to Photos on its own.</p>
     <p class="hint">“Hold to stop” means the Stop button must be held for a moment, so a stray touch can't end a recording.</p>
     <div class="grp">
       <div class="it"><span>Space used by videos</span><span class="small" id="setUsed">–</span></div>
@@ -176,7 +180,7 @@ const CAMS = [['environment','Rear'],['user','Front']];
 const SLICE = 2000;
 
 // ---------- preferences ----------
-const DEF = {cam:'environment',q:'1080',sound:true,hold:true};
+const DEF = {cam:'environment',q:'1080',sound:true,hold:true,photos:true};
 let prefs = {...DEF};
 try { prefs = {...DEF, ...JSON.parse(localStorage.getItem('pr-prefs') || '{}')}; } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem('pr-prefs', JSON.stringify(prefs)); } catch (e) {} };
@@ -313,7 +317,7 @@ async function start() {
   rec.onerror = ev => { S.notice = 'A recording error happened (' + ((ev.error && ev.error.message) || 'unknown') + '). What was recorded has been saved.'; stop(); };
   vt.onended = () => { if (S.state === 'recording' || S.state === 'paused') { S.notice = 'The camera was taken by something else (for example a phone call), so the recording was stopped and saved.'; stop(); } };
 
-  Object.assign(S, {stream, rec, id, meta, flush:() => pending, acc:0, t0:performance.now(), finalizing:false, writeError:null, notice:null});
+  Object.assign(S, {stream, rec, id, meta, flush:() => pending, acc:0, t0:performance.now(), finalizing:false, writeError:null, notice:null, pendingPhotos:null});
   try { localStorage.setItem('pr-active', JSON.stringify(meta)); } catch (e) {}
   rec.start(SLICE);
   setState('recording');
@@ -370,7 +374,18 @@ async function finalize() {
   Object.assign(S, {stream:null, rec:null, finalizing:false, acc:0});
   setState('idle');
   refreshStorage();
-  if (saved) banner('Saved “' + saved.name + '”', 'Save to Photos', () => shareFile(S.lastFile));
+  const bg = S.bgStopped; S.bgStopped = false;
+  if (saved) {
+    if (prefs.photos) {
+      // The video is saved in-app. iOS needs one tap to copy it into Photos,
+      // so a sticky prompt waits here — including when you reopen the app after
+      // locking the phone or leaving mid-recording.
+      S.pendingPhotos = {file:S.lastFile, name:saved.name};
+      showPhotosPrompt();
+    } else {
+      banner('Saved “' + saved.name + '”', 'View', openLibrary, bg);
+    }
+  }
   if (S.notice) { const n = S.notice; S.notice = null; notify(n); }
 }
 
@@ -419,7 +434,7 @@ async function recover() {
     const have = new Set((await getAll('videos')).map(v => v.id));
     let active = {};
     try { active = JSON.parse(localStorage.getItem('pr-active') || '{}'); } catch (e) {}
-    let n = 0;
+    let n = 0, lastFile = null, lastName = '';
     for (const id of await chunkIds()) {
       if (have.has(id) || id === S.id) continue;
       const chunks = await chunksOf(id);
@@ -433,10 +448,21 @@ async function recover() {
       meta.size = blob.size;
       meta.thumb = await thumbnail(blob);
       await put('videos', meta);
+      lastFile = new File([blob], safeName(meta.name) + '.' + extOf(meta.mime), {type:meta.mime});
+      lastName = meta.name;
       n++;
     }
     try { localStorage.removeItem('pr-active'); } catch (e) {}
-    if (n) banner(`Recovered ${n} unfinished recording${n > 1 ? 's' : ''}`, 'View', openLibrary);
+    if (n) {
+      if (prefs.photos && lastFile) {
+        // A recording that was cut short by locking the phone is rebuilt here —
+        // offer to add it to Photos, same as a normal recording.
+        S.pendingPhotos = {file:lastFile, name:lastName};
+        showPhotosPrompt();
+      } else {
+        banner(`Recovered ${n} unfinished recording${n > 1 ? 's' : ''}`, 'View', openLibrary, true);
+      }
+    }
   } catch (e) {}
 }
 
@@ -464,8 +490,8 @@ function renderDetail() {
   $('#detail').textContent = `${camName(S.state !== 'idle' && S.meta ? S.meta.camera : prefs.cam)} camera · ${res} · ${sound}`;
 }
 
-const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-const REC_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#fff"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="rgba(255,255,255,.85)"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const REC_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="rgba(255,255,255,.85)"/></svg>';
 
 function renderControls() {
   const c = $('#ctl'), s = S.state;
@@ -474,8 +500,8 @@ function renderControls() {
     $('#bStart').onclick = start;
   } else if (s === 'recording' || s === 'paused') {
     const left = s === 'recording'
-      ? `<button class="cb" id="bPause" aria-label="Pause"><span class="c" style="background:var(--amber)">${PAUSE_SVG}</span>PAUSE</button>`
-      : `<button class="cb" id="bResume" aria-label="Resume"><span class="c" style="background:var(--red)">${REC_SVG}</span>RESUME</button>`;
+      ? `<button class="cb" id="bPause" aria-label="Pause"><span class="c pausec">${PAUSE_SVG}</span>PAUSE</button>`
+      : `<button class="cb" id="bResume" aria-label="Resume"><span class="c pausec">${REC_SVG}</span>RESUME</button>`;
     c.innerHTML = left + `<button class="cb" id="bStop" aria-label="Stop and save"><span class="c stopc"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg><em></em></span>${prefs.hold ? 'HOLD TO STOP' : 'STOP'}</button>`;
     if (s === 'recording') $('#bPause').onclick = pause; else $('#bResume').onclick = resume;
     bindStop($('#bStop'));
@@ -519,24 +545,37 @@ async function refreshStorage() {
 }
 
 let bannerTimer;
-function banner(text, btnLabel, onBtn) {
+function banner(text, btnLabel, onBtn, sticky) {
   $('#bannerText').textContent = text;
   const b = $('#bannerBtn');
   b.hidden = !btnLabel; b.textContent = btnLabel || '';
   b.onclick = () => { $('#banner').classList.remove('on'); onBtn && onBtn(); };
   $('#banner').classList.add('on');
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => $('#banner').classList.remove('on'), 8000);
+  if (!sticky) bannerTimer = setTimeout(() => $('#banner').classList.remove('on'), 8000);
+}
+
+// Keeps a "Save to Photos" button on screen until the video is saved or dismissed.
+function showPhotosPrompt() {
+  if (!S.pendingPhotos) return;
+  banner('Saved · add “' + S.pendingPhotos.name + '” to Photos?', 'Save to Photos', () => {
+    const p = S.pendingPhotos;
+    if (!p) return;
+    shareFile(p.file, () => { S.pendingPhotos = null; });
+    setTimeout(() => { if (S.pendingPhotos) showPhotosPrompt(); }, 500);
+  }, true);
 }
 
 // ---------- sharing ----------
 const safeName = n => n.replace(/[\\/:*?"<>|]/g, '-').trim() || 'Recording';
-function shareFile(file) {
+function shareFile(file, onSaved) {
   if (!file) return;
   if (navigator.canShare && navigator.canShare({files:[file]})) {
     // Must run straight from the tap. The share sheet offers "Save Video" (Photos) and "Save to Files".
-    navigator.share({files:[file]}).catch(e => { if (e.name !== 'AbortError') download(file); });
-  } else download(file);
+    navigator.share({files:[file]}).then(() => { onSaved && onSaved(); }).catch(e => {
+      if (e.name !== 'AbortError') { download(file); onSaved && onSaved(); }
+    });
+  } else { download(file); onSaved && onSaved(); }
 }
 function download(file) {
   const a = document.createElement('a'), url = URL.createObjectURL(file);
@@ -615,7 +654,7 @@ function sw(el, key) {
   el.onclick = () => { prefs[key] = !prefs[key]; savePrefs(); paint(); renderDetail(); };
   paint();
 }
-sw($('#swSound'), 'sound'); sw($('#swHold'), 'hold');
+sw($('#swSound'), 'sound'); sw($('#swHold'), 'hold'); sw($('#swPhotos'), 'photos');
 $('#openSet').onclick = () => { refreshStorage(); openSheet('settings'); };
 $('#openLib').onclick = openLibrary;
 
@@ -623,12 +662,14 @@ $('#openLib').onclick = openLibrary;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (S.state === 'recording' || S.state === 'paused') {
-      S.notice = 'The recording was saved because Pocket Recorder left the screen (iPhone stops the camera when an app is in the background).';
+      S.bgStopped = true;   // saved quietly; the Save-to-Photos banner tells the user
       stop();
     }
   } else {
     if (S.state === 'recording') wakeLock(true);
     refreshStorage();
+    // Returned to the app (e.g. after locking the phone): the Save-to-Photos button is still waiting.
+    if (S.pendingPhotos && prefs.photos) showPhotosPrompt();
   }
 });
 
